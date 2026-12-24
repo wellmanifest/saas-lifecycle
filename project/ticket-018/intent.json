@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-018",
+  "summary": "Upgrade dsl-manifest schema pin to c9b44856 and set decisionProtocol none",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P0",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-018/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "dsl-manifest.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "060202f7f61a03192070811d898d8b8348d2c7b1",
+    "targetBranch": "main",
+    "outcome": "dsl-manifest.json pins immutable wellmanifest/dsl@c9b44856168e80a0738342d0551c0f2ff64012c2 and declares llm.decisionProtocol=none, eliminating the REGRESSION_ON_UPGRADE finding.",
+    "nonGoals": [
+      "Modifying standard/** (reserved by ticket-017)",
+      "Changing governance files or CI workflows"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Move $schema and llm.decisionProtocol together atomically so the manifest validates against its own pinned immutable schema revision (c9b44856168e80a0738342d0551c0f2ff64012c2, sha256:e64b59c27c6ae20b7a889b03a33eddaab80c29d93492ac838bd6e06e6a74cf15).",
+      "components": [
+        {
+          "name": "saas-lifecycle-dsl-manifest",
+          "paths": [
+            "dsl-manifest.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the single commit restoring b7d0595c schema pin without decisionProtocol."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 standard/conformance.py --all",
+          "./project/governance-check.sh --actor agent"
+        ],
+        "evidence": "DSL manifest validator, lifecycle conformance, and governance check all pass."
+      }
+    ]
+  }
+}
