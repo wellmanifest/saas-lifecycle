@@ -1,0 +1,133 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-saas-lifecycle",
+  "repository": "https://github.com/wellmanifest/saas-lifecycle",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "run_all",
+      "name": "run_all",
+      "uri": "proc://wellmanifest-saas-lifecycle/conformance/run-all/v1",
+      "desc": "Run all read-only SaaS lifecycle conformance and adversarial checks.",
+      "effects": ["read"],
+      "runtimeRef": "standard/conformance.py:run_all",
+      "tags": ["saas-lifecycle", "conformance"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "validate_offer",
+      "name": "validate_offer",
+      "uri": "proc://wellmanifest-saas-lifecycle/validate/offer/v1",
+      "desc": "Validate a SaaS lifecycle commercial offer object fail-closed.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/saas_validators.py:validate_offer",
+      "tags": ["saas-lifecycle", "offer"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["c", "value"],
+        "properties": {
+          "c": {"type": "object"},
+          "value": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    },
+    {
+      "id": "validate_request",
+      "name": "validate_request",
+      "uri": "proc://wellmanifest-saas-lifecycle/validate/request/v1",
+      "desc": "Validate a SaaS lifecycle subscription/plan request fail-closed.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/saas_validators.py:validate_request",
+      "tags": ["saas-lifecycle", "request"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["c", "value"],
+        "properties": {
+          "c": {"type": "object"},
+          "value": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    },
+    {
+      "id": "validate_lifecycle",
+      "name": "validate_lifecycle",
+      "uri": "proc://wellmanifest-saas-lifecycle/validate/lifecycle/v1",
+      "desc": "Validate a SaaS lifecycle state record without mutating state.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/saas_validators.py:validate_lifecycle",
+      "tags": ["saas-lifecycle", "lifecycle"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["c", "value"],
+        "properties": {
+          "c": {"type": "object"},
+          "value": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    },
+    {
+      "id": "validate_receipt",
+      "name": "validate_receipt",
+      "uri": "proc://wellmanifest-saas-lifecycle/validate/receipt/v1",
+      "desc": "Validate a SaaS lifecycle usage/audit receipt fail-closed.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/saas_usage.py:validate_receipt",
+      "tags": ["saas-lifecycle", "receipt"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["c", "value"],
+        "properties": {
+          "c": {"type": "object"},
+          "value": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    },
+    {
+      "id": "project_usage_ledger",
+      "name": "project_usage_ledger",
+      "uri": "proc://wellmanifest-saas-lifecycle/usage/project-ledger/v1",
+      "desc": "Project SaaS usage ledger entries from an initial allowance read-only.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/saas_usage.py:project_usage_ledger",
+      "tags": ["saas-lifecycle", "usage", "ledger"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["c", "entries", "initial_units"],
+        "properties": {
+          "c": {"type": "object"},
+          "entries": {"type": "array", "items": {"type": "object"}},
+          "initial_units": {"type": "integer", "minimum": 0}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
