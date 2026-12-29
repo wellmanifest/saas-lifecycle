@@ -52,8 +52,15 @@ class SaasLifecycleDockuriManifestTests(unittest.TestCase):
 
         ops = manifest["operations"]
         self.assertEqual(len(ops), 6)
-        self.assertEqual(len({op["id"] for op in ops}), 6)
+        op_ids = {op["id"] for op in ops}
+        self.assertEqual(len(op_ids), 6)
         self.assertEqual(len({op["uri"] for op in ops}), 6)
+        self.assertTrue(
+            {"saas_lifecycle_run_all", "saas_lifecycle_validate_request", "saas_lifecycle_validate_receipt"}.issubset(op_ids)
+        )
+        self.assertTrue(
+            {"run_all", "validate_request", "validate_receipt"}.isdisjoint(op_ids)
+        )
 
         for op in ops:
             self.assertTrue(op["uri"].startswith("proc://wellmanifest-saas-lifecycle/"))
@@ -84,11 +91,11 @@ class SaasLifecycleDockuriManifestTests(unittest.TestCase):
         import saas_examples
 
         contracts = saas_contracts.Contracts()
-        self.assertTrue(resolved["run_all"]()["ok"])
+        self.assertTrue(resolved["saas_lifecycle_run_all"]()["ok"])
         self.assertIsNone(resolved["validate_offer"](contracts, saas_examples.offer_example()))
-        self.assertIsNone(resolved["validate_request"](contracts, saas_examples.request_example()))
+        self.assertIsNone(resolved["saas_lifecycle_validate_request"](contracts, saas_examples.request_example()))
         self.assertIsNone(resolved["validate_lifecycle"](contracts, saas_examples.lifecycle_example()))
-        self.assertIsNone(resolved["validate_receipt"](contracts, saas_examples.receipt_example()))
+        self.assertIsNone(resolved["saas_lifecycle_validate_receipt"](contracts, saas_examples.receipt_example()))
         ledger = resolved["project_usage_ledger"](contracts, saas_examples.usage_ledger_example(), 1000)
         self.assertEqual(ledger["availableUnits"], 999)
         self.assertEqual(ledger["consumedUnits"], 1)

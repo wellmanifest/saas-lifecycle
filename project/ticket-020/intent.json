@@ -1,0 +1,85 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-020",
+  "summary": "Disambiguate colliding SaaS lifecycle DockURI logical IDs",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-020/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/dockuri.json",
+    "standard/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "55a3ccdd4a18f9e03ce6edae7eccabcd406e11a1",
+    "targetBranch": "main",
+    "outcome": "Rename colliding bare logical IDs/names in standard/dockuri.json (run_all, validate_request, validate_receipt) to saas_lifecycle_* while preserving all proc:// URIs, runtimeRefs, and read-only catalog posture.",
+    "nonGoals": [
+      "Changing any proc:// URI, runtimeRef, validator module, or granting execution authority.",
+      "Touching foreign worktrees ticket-016 or ticket-017."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Disambiguate id/name fields only in standard/dockuri.json and update standard/test_dockuri_manifest.py to assert unique prefixed IDs and absence of colliding bare names.",
+      "components": [
+        {
+          "name": "saas-lifecycle-dockuri-catalog",
+          "paths": [
+            "standard/dockuri.json",
+            "standard/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Rename saas-lifecycle DockURI logical IDs run_all/validate_request/validate_receipt to saas_lifecycle_*; keep URIs and runtimeRefs unchanged."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "ruff check standard/test_dockuri_manifest.py",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s standard -p test_dockuri_manifest.py -v"
+        ],
+        "evidence": "All tests pass with zero skips and 6/6 live invocations."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B standard/conformance.py --all",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "Conformance ok=true and GOV-PASS."
+      }
+    ]
+  }
+}
