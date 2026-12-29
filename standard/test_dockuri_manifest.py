@@ -39,6 +39,29 @@ def _load_strict(path: Path) -> dict:
 
 
 class SaasLifecycleDockuriManifestTests(unittest.TestCase):
+    def _assert_closed_schema(self, schema: object, path: str) -> None:
+        self.assertIsInstance(schema, dict, f"{path}: schema must be an object")
+        assert isinstance(schema, dict)
+        stype = schema.get("type")
+        if stype == "object":
+            additional = schema.get("additionalProperties")
+            self.assertIsNot(additional, True, f"{path}: additionalProperties=true is open")
+            props = schema.get("properties")
+            if isinstance(props, dict) and props:
+                for key, sub in props.items():
+                    self._assert_closed_schema(sub, f"{path}.properties.{key}")
+            else:
+                self.assertTrue(
+                    additional is False or (isinstance(additional, dict) and bool(additional)),
+                    f"{path}: object schema needs closed properties or typed additionalProperties",
+                )
+        elif stype == "array":
+            items = schema.get("items")
+            self.assertIsInstance(items, dict, f"{path}: array schema requires items object")
+            self._assert_closed_schema(items, f"{path}.items")
+        else:
+            self.assertIsNotNone(stype, f"{path}: schema must declare type")
+
     def test_manifest_is_closed_read_only_and_secret_free(self) -> None:
         raw_text = MANIFEST_PATH.read_text(encoding="utf-8")
         self.assertIsNone(SECRET_PATTERN.search(raw_text))
@@ -69,11 +92,13 @@ class SaasLifecycleDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}))
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_schema(op["outputSchema"], f"{op['id']}.outputSchema")
 
     def test_all_six_runtime_refs_resolve_match_signatures_and_invoke(self) -> None:
         if str(STD_DIR) not in sys.path:
             sys.path.insert(0, str(STD_DIR))
         manifest = _load_strict(MANIFEST_PATH)
+        ops_by_id = {op["id"]: op for op in manifest["operations"]}
         resolved: dict[str, object] = {}
         for op in manifest["operations"]:
             rel_path, symbol = op["runtimeRef"].split(":", 1)
@@ -91,12 +116,21 @@ class SaasLifecycleDockuriManifestTests(unittest.TestCase):
         import saas_examples
 
         contracts = saas_contracts.Contracts()
-        self.assertTrue(resolved["saas_lifecycle_run_all"]()["ok"])
+        run_all_res = resolved["saas_lifecycle_run_all"]()
+        run_all_schema = ops_by_id["saas_lifecycle_run_all"]["outputSchema"]
+        self.assertTrue(run_all_res["ok"])
+        self.assertEqual(set(run_all_res), set(run_all_schema["required"]))
+        self.assertEqual(run_all_res["schema"], run_all_schema["properties"]["schema"]["const"])
+        self.assertTrue(all(isinstance(item, str) for item in run_all_res["adversarialRejected"]))
+
         self.assertIsNone(resolved["validate_offer"](contracts, saas_examples.offer_example()))
         self.assertIsNone(resolved["saas_lifecycle_validate_request"](contracts, saas_examples.request_example()))
         self.assertIsNone(resolved["validate_lifecycle"](contracts, saas_examples.lifecycle_example()))
         self.assertIsNone(resolved["saas_lifecycle_validate_receipt"](contracts, saas_examples.receipt_example()))
+
         ledger = resolved["project_usage_ledger"](contracts, saas_examples.usage_ledger_example(), 1000)
+        ledger_req = set(ops_by_id["project_usage_ledger"]["outputSchema"]["required"])
+        self.assertEqual(set(ledger), ledger_req)
         self.assertEqual(ledger["availableUnits"], 999)
         self.assertEqual(ledger["consumedUnits"], 1)
         self.assertEqual(ledger["entryCount"], 5)

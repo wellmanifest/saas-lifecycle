@@ -20,7 +20,35 @@
         "properties": {}
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "ok",
+          "schemaDigest",
+          "grammarDigest",
+          "profileSchemaDigest",
+          "profileExamplesDigest",
+          "positiveVariants",
+          "usageLedgerEntries",
+          "adapterProfileVariants",
+          "adversarialRejected"
+        ],
+        "properties": {
+          "schema": {"type": "string", "const": "wellmanifest.saas-lifecycle-conformance/v1"},
+          "ok": {"type": "boolean"},
+          "schemaDigest": {"type": "string"},
+          "grammarDigest": {"type": "string"},
+          "profileSchemaDigest": {"type": "string"},
+          "profileExamplesDigest": {"type": "string"},
+          "positiveVariants": {"type": "integer"},
+          "usageLedgerEntries": {"type": "integer"},
+          "adapterProfileVariants": {"type": "integer"},
+          "adversarialRejected": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
       }
     },
     {
@@ -126,7 +154,22 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "initialUnits",
+          "availableUnits",
+          "reservedUnits",
+          "consumedUnits",
+          "entryCount"
+        ],
+        "properties": {
+          "initialUnits": {"type": "integer"},
+          "availableUnits": {"type": "integer"},
+          "reservedUnits": {"type": "integer"},
+          "consumedUnits": {"type": "integer"},
+          "entryCount": {"type": "integer"}
+        }
       }
     }
   ]
