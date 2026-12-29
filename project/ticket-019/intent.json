@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-019",
+  "summary": "Add read-only DockURI catalog manifest and live invocation tests for wellmanifest/saas-lifecycle",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-019/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/dockuri.json",
+    "standard/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "f36de45771a9d5256ce9b133b80b1f128e3a6087",
+    "targetBranch": "main",
+    "outcome": "Read-only DockURI catalog manifest standard/dockuri.json declaring 6 pure/read-only wellmanifest/saas-lifecycle operations and zero-skip standard/test_dockuri_manifest.py verifying structure and 6/6 live invocations.",
+    "nonGoals": [
+      "Catalog declaration and read-only tests only; no execution authority or auto-import.",
+      "Do not modify existing SaaS lifecycle validator, usage, profile, or conformance modules."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add standard/dockuri.json and compact standard/test_dockuri_manifest.py (<200 lines) without modifying existing modules.",
+      "components": [
+        {
+          "name": "saas-lifecycle-dockuri-catalog",
+          "paths": [
+            "standard/dockuri.json",
+            "standard/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m json.tool standard/dockuri.json >/dev/null"
+        ],
+        "evidence": "standard/dockuri.json parses cleanly as strict JSON."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "ruff check standard/test_dockuri_manifest.py",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s standard -p test_dockuri_manifest.py -v"
+        ],
+        "evidence": "All tests pass with zero skips and 6/6 live invocations."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B standard/conformance.py --all",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "Conformance ok=true and governance reports GOV-PASS."
+      }
+    ]
+  }
+}
