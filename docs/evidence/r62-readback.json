@@ -1,0 +1,29 @@
+{
+  "schema": "wellmanifest.urg/criterion-evidence-record/v1alpha1",
+  "task_ref": "wellmanifest/saas-lifecycle/manifest-migration-01",
+  "repository": "wellmanifest/saas-lifecycle",
+  "pr_number": 28,
+  "pr_url": "https://github.com/wellmanifest/saas-lifecycle/pull/28",
+  "head_sha": "caba176daf92ef51cc5547b2a96fb74af86e8fb7",
+  "merge_commit": "f36de45771a9d5256ce9b133b80b1f128e3a6087",
+  "review_id": "PRR_kwDOT2kIG88AAAABg4X2AQ",
+  "fixture_files": {
+    "dsl-manifest.json": "817de2ed44571ee5e457bcd2b538352b092448c29852c875b6daa912a4d46150"
+  },
+  "evidence_records": [
+    {
+      "criterion_id": "wellmanifest/saas-lifecycle/manifest-migration-01#primary:a16dcf5d63b505f4",
+      "criterion_version": 1,
+      "criterion_sha256": "a16dcf5d63b505f4ca1c16dbc2902984e764e561ac0937f12c3259a9be2bb571",
+      "inventory": "development/walidacja/r618/criterion-inventory.json",
+      "source": "github.com/wellmanifest/saas-lifecycle/pull/28@f36de45771a9d5256ce9b133b80b1f128e3a6087",
+      "observed_at": "2026-12-24T22:18:04Z",
+      "actor": "tom-sapletta-com",
+      "verifier_actor": "app/ifuri-validator-agent",
+      "verification_command": "python3 standard/conformance.py --all",
+      "authority": false,
+      "acceptance_granted": false,
+      "production_gate": "HOLD"
+    }
+  ]
+}
