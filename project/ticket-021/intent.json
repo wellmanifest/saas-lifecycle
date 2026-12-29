@@ -1,0 +1,80 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-021",
+  "summary": "Publish criterion evidence r62-readback.json for manifest-migration-01",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-021/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/evidence/r62-readback.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "6a2fb8877ba7f9eda2c6c7d42c4d2244e1c99d70",
+    "targetBranch": "main",
+    "outcome": "Publish versioned v1alpha1 criterion evidence file docs/evidence/r62-readback.json binding wellmanifest/saas-lifecycle/manifest-migration-01#primary:a16dcf5d63b505f4 to independently approved PR #28 (merge_commit f36de45771a9d5256ce9b133b80b1f128e3a6087, review PRR_kwDOT2kIG88AAAABg4X2AQ) with non-authority HOLD posture.",
+    "nonGoals": [
+      "Modifying dsl-manifest.json, standard/* code, or foreign worktrees.",
+      "Granting execution authority, acceptance_granted, or changing production_gate from HOLD."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add docs/evidence/r62-readback.json conforming to wellmanifest.urg/criterion-evidence-record/v1alpha1 with fixture_files pinned to the exact merge_commit blob SHA-256.",
+      "components": [
+        {
+          "name": "criterion-evidence-readback",
+          "paths": [
+            "docs/evidence/r62-readback.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B standard/conformance.py --all",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s standard -p 'test_*.py' -v"
+        ],
+        "evidence": "docs/evidence/r62-readback.json"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "docs/evidence/r62-readback.json"
+      }
+    ]
+  }
+}
